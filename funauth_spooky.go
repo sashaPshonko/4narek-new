@@ -270,3 +270,34 @@ func spookyBindResultMsg(r spookyBindResult) string {
 	}
 	return fmt.Sprintf("❌ Spooky bind `%s`: %s %s", r.Nick, r.Error, r.Reply)
 }
+
+var (
+	spookyBindMu       sync.Mutex
+	spookyBindInFlight = map[string]struct{}{}
+)
+
+// handleSpookyBindWS — привязка по запросу бота (funauth_bind с server=spookytime.net).
+// Бот шлёт запрос на каждое предупреждение сервера, поэтому один ник держим одним запуском за раз.
+func handleSpookyBindWS(nick, password string) {
+	key := strings.ToLower(strings.TrimSpace(nick))
+	if key == "" {
+		return
+	}
+	spookyBindMu.Lock()
+	if _, busy := spookyBindInFlight[key]; busy {
+		spookyBindMu.Unlock()
+		return
+	}
+	spookyBindInFlight[key] = struct{}{}
+	spookyBindMu.Unlock()
+	goSafe("spooky:bind:"+key, func() {
+		defer func() {
+			spookyBindMu.Lock()
+			delete(spookyBindInFlight, key)
+			spookyBindMu.Unlock()
+		}()
+		res := funauthSpookyBind(nick, password)
+		log.Printf("[spooky-bind] %s ok=%v err=%s reply=%q", res.Nick, res.OK, res.Error, res.Reply)
+		enqueueTelegramMessage(spookyBindResultMsg(res), "Markdown")
+	})
+}

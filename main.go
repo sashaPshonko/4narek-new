@@ -1881,6 +1881,10 @@ func handleWSMessage(ws *websocket.Conn, rawMsg []byte, msg struct {
 		}
 		password, _ := rawJSONField(rawMsg, "password")
 		anarchy := rawJSONIntField(rawMsg, "anarchy")
+		if server, _ := rawJSONField(rawMsg, "server"); strings.Contains(strings.ToLower(server), "spooky") {
+			handleSpookyBindWS(nick, password)
+			break
+		}
 		handleFunauthBindWS(nick, password, anarchy)
 
 	case "funauth_2fa":
