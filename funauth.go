@@ -67,6 +67,23 @@ func registerFunauthHTTP(mux *http.ServeMux) {
 		})))
 	}
 
+	// SpookyTime: привязка ника к Telegram (@SpookyTimeBot); синхронный ответ с результатом (funauth_spooky.go)
+	mux.HandleFunc("/api/funauth/spooky-bind", recoverHTTP(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "POST only", http.StatusMethodNotAllowed)
+			return
+		}
+		var body funauthBindReq
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body); err != nil {
+			http.Error(w, "bad json", http.StatusBadRequest)
+			return
+		}
+		res := funauthSpookyBind(body.Nick, body.Password)
+		log.Printf("[spooky-bind] %s ok=%v err=%s reply=%q", res.Nick, res.OK, res.Error, res.Reply)
+		enqueueTelegramMessage(spookyBindResultMsg(res), "Markdown")
+		funauthJSON(w, http.StatusOK, res)
+	}))
+
 	mux.HandleFunc("/api/funauth/bind", recoverHTTP(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "POST only", http.StatusMethodNotAllowed)

@@ -67,6 +67,8 @@ type funauthAccount struct {
 	ready    bool
 	api      *tg.Client
 	botID    int64
+	// spookyBotID — id @SpookyTimeBot у этого TG (привязка Spooky, funauth_spooky.go); 0 — ещё не искали.
+	spookyBotID int64
 	botMsg   chan string
 	cancel   context.CancelFunc
 	socksURL string
@@ -1119,6 +1121,14 @@ func (p *funauthPool) handleBotMessage(acc *funauthAccount, e tg.Entities, msgCl
 	}
 	peer, ok := msg.PeerID.(*tg.PeerUser)
 	if !ok {
+		return nil
+	}
+	if acc.spookyBotID != 0 && peer.UserID == acc.spookyBotID {
+		select {
+		case acc.botMsg <- msg.Message:
+		default:
+			log.Printf("[funauth] bot msg buffer full for %s", acc.meta.Phone)
+		}
 		return nil
 	}
 	botID := acc.botID
