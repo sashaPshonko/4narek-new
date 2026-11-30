@@ -119,6 +119,10 @@ func mergeClientOrchBotsLocked() funauthRoster {
 	out := make(funauthRoster)
 	for _, rows := range clientOrchBots {
 		for _, row := range rows {
+			// ники SpookyTime в FunTime-реестр funauth не попадают (у них своя привязка, @SpookyTimeBot)
+			if strings.HasPrefix(row.GoType, "spooky-") {
+				continue
+			}
 			addFleetNick(out, anarchyInt(row.Anarchy), row.Username)
 		}
 	}
