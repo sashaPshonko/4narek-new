@@ -13,9 +13,10 @@ import (
 )
 
 type staticPriceRow struct {
-	Item  string `json:"item"`
-	Price int    `json:"price"`
-	Type  string `json:"type"`
+	Item   string `json:"item"`
+	Price  int    `json:"price"`
+	Type   string `json:"type"`
+	Static bool   `json:"static"`
 }
 
 func staticPriceList() []staticPriceRow {
@@ -23,27 +24,40 @@ func staticPriceList() []staticPriceRow {
 	defer mutex.RUnlock()
 	out := []staticPriceRow{}
 	for id, cfg := range itemsConfig {
-		if !isStaticConfig(cfg) || cfg.NoBuy {
+		if cfg.NoBuy {
 			continue
 		}
-		out = append(out, staticPriceRow{Item: id, Price: cfg.BasePrice, Type: cfg.Type})
+		st := isStaticConfig(cfg)
+		px := cfg.BasePrice
+		if !st {
+			px = data.Prices[id]
+		}
+		out = append(out, staticPriceRow{Item: id, Price: px, Type: cfg.Type, Static: st})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Item < out[j].Item })
 	return out
 }
 
-// setStaticPrice — новая цена (округляется до сотен, два последних знака — маркер из base_price сохраняются).
+// setStaticPrice — ручная цена любого предмета (static: base_price в конфиге; остальные: ручная цена как в /sales). Новая цена (округляется до сотен, два последних знака — маркер из base_price сохраняются).
 func setStaticPrice(item string, price int) (int, error) {
 	if price < 1000 || price > 100_000_000 {
 		return 0, fmt.Errorf("цена вне диапазона")
 	}
 	mutex.Lock()
 	cfg, ok := itemsConfig[item]
-	if !ok || !isStaticConfig(cfg) {
+	if !ok {
 		mutex.Unlock()
-		return 0, fmt.Errorf("предмет не найден или не static")
+		return 0, fmt.Errorf("предмет не найден")
 	}
 	nw := (price/100)*100 + cfg.BasePrice%100
+	if !isStaticConfig(cfg) {
+		// обычный предмет: ручная цена как в /sales (цена сразу, автоцена ↑↓ не трогает её в окне анализа)
+		mutex.Unlock()
+		if _, ok, msg := applyManualCatalogPriceSet(item, nw); !ok {
+			return 0, fmt.Errorf("%s", msg)
+		}
+		return nw, nil
+	}
 	if err := rewriteBasePrice(item, nw); err != nil {
 		mutex.Unlock()
 		return 0, err

@@ -154,7 +154,7 @@
     </div>
 
     <details class="sp" id="spBox" open>
-      <summary><b>Цены (static)</b> — менять вручную, применяется сразу</summary>
+      <summary><b>Цены</b> — менять вручную любому предмету, применяется сразу</summary>
       <div id="spList"></div>
     </details>
     <style>
@@ -180,7 +180,7 @@
         (d.items || []).forEach((it) => {
           const r = document.createElement("div"); r.className = "r";
           r.innerHTML = '<span class="n"></span><input type="number" step="100000" min="1000"><button type="button">Применить</button><span class="m"></span>';
-          r.querySelector(".n").textContent = it.item;
+          r.querySelector(".n").textContent = it.item + (it.static ? "" : "  (авто)");
           const inp = r.querySelector("input"); inp.value = it.price;
           const msg = r.querySelector(".m");
           r.querySelector("button").onclick = async () => {
