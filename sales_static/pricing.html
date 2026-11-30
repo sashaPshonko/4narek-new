@@ -153,12 +153,51 @@
       <span class="meta" id="meta">…</span>
     </div>
 
+    <details class="sp" id="spBox" open>
+      <summary><b>Цены (static)</b> — менять вручную, применяется сразу</summary>
+      <div id="spList"></div>
+    </details>
+    <style>
+      .sp{margin:10px 0;padding:8px 12px;border:1px solid var(--border,#8884);border-radius:10px}
+      .sp .r{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+      .sp .r span.n{flex:1 1 220px}
+      .sp input{width:120px;padding:4px 6px}
+      .sp .m{font-size:12px;opacity:.7}
+    </style>
+
     <div class="summary" id="summary"></div>
 
     <div class="feed" id="feed"><div class="empty">Загрузка…</div></div>
   </div>
 
   <script>
+    async function loadStatic() {
+      const box = document.getElementById("spList");
+      try {
+        const res = await fetch("/pricing/api/static", { cache: "no-store" });
+        const d = await res.json();
+        box.innerHTML = "";
+        (d.items || []).forEach((it) => {
+          const r = document.createElement("div"); r.className = "r";
+          r.innerHTML = '<span class="n"></span><input type="number" step="100000" min="1000"><button type="button">Применить</button><span class="m"></span>';
+          r.querySelector(".n").textContent = it.item;
+          const inp = r.querySelector("input"); inp.value = it.price;
+          const msg = r.querySelector(".m");
+          r.querySelector("button").onclick = async () => {
+            msg.textContent = "…";
+            try {
+              const rs = await fetch("/pricing/api/static-price", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ item: it.item, price: Number(inp.value) }) });
+              const j = await rs.json();
+              if (!j.ok) throw new Error(j.error || "ошибка");
+              inp.value = j.price; msg.textContent = "готово: " + j.price.toLocaleString("ru-RU");
+            } catch (e) { msg.textContent = "ошибка: " + e.message; }
+          };
+          box.appendChild(r);
+        });
+      } catch (e) { box.textContent = "не загрузилось"; }
+    }
+    loadStatic();
+
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
       "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"

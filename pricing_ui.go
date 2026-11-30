@@ -2,6 +2,8 @@ package main
 
 import (
 	"database/sql"
+	"encoding/json"
+	"io"
 	"io/fs"
 	"log"
 	"math"
@@ -169,6 +171,26 @@ func pricingAPI(w http.ResponseWriter, r *http.Request) {
 			"ok":    true,
 			"items": pricingItemList(),
 		})
+		return
+	case path == "/static" && r.Method == http.MethodGet:
+		salesJSON(w, http.StatusOK, map[string]any{"ok": true, "items": staticPriceList()})
+		return
+	case path == "/static-price" && r.Method == http.MethodPost:
+		var body struct {
+			Item  string `json:"item"`
+			Price int    `json:"price"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<12)).Decode(&body); err != nil {
+			salesJSONErr(w, http.StatusBadRequest, "bad json")
+			return
+		}
+		nw, err := setStaticPrice(strings.TrimSpace(body.Item), body.Price)
+		if err != nil {
+			salesJSONErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		log.Printf("[pricing] static-цена %s → %d (с панели)", body.Item, nw)
+		salesJSON(w, http.StatusOK, map[string]any{"ok": true, "price": nw})
 		return
 	default:
 		salesJSONErr(w, http.StatusNotFound, "not found")
