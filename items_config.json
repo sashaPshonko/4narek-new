@@ -1343,5 +1343,151 @@
     "no_buy": true,
     "nacenka": 30000,
     "num": 50
+  },
+  "spooky-меч-крушитель-1.21": {
+    "base_price": 7000041,
+    "normal_sales": 3,
+    "normal_count": 3,
+    "price_step": 100000,
+    "analysis_minutes": 10,
+    "name": "netherite_sword",
+    "type": "spooky-sword-1.21",
+    "effects": [
+      {
+        "name": "minecraft:unbreaking",
+        "lvl": 5
+      },
+      {
+        "name": "minecraft:sharpness",
+        "lvl": 7
+      },
+      {
+        "name": "minecraft:mending",
+        "lvl": 1
+      },
+      {
+        "name": "minecraft:smite",
+        "lvl": 7
+      },
+      {
+        "name": "minecraft:bane_of_arthropods",
+        "lvl": 7
+      },
+      {
+        "name": "minecraft:looting",
+        "lvl": 5
+      },
+      {
+        "name": "minecraft:sweeping_edge",
+        "lvl": 3
+      }
+    ],
+    "nacenka": 500000,
+    "num": 10,
+    "price_mode": "static"
+  },
+  "spooky-меч-острота7-починка-1.21": {
+    "base_price": 2000042,
+    "normal_sales": 3,
+    "normal_count": 3,
+    "price_step": 100000,
+    "analysis_minutes": 10,
+    "name": "netherite_sword",
+    "type": "spooky-sword-1.21",
+    "effects": [
+      {
+        "name": "minecraft:unbreaking",
+        "lvl": 4
+      },
+      {
+        "name": "minecraft:sharpness",
+        "lvl": 7
+      },
+      {
+        "name": "minecraft:mending",
+        "lvl": 1
+      }
+    ],
+    "nacenka": 500000,
+    "num": 4,
+    "price_mode": "static"
+  },
+  "spooky-шлем-починка-1.21": {
+    "base_price": 5000043,
+    "normal_sales": 3,
+    "normal_count": 3,
+    "price_step": 100000,
+    "analysis_minutes": 10,
+    "name": "netherite_helmet",
+    "type": "spooky-armor-1.21",
+    "effects": [
+      {
+        "name": "minecraft:unbreaking",
+        "lvl": 4
+      },
+      {
+        "name": "minecraft:protection",
+        "lvl": 5
+      },
+      {
+        "name": "minecraft:mending",
+        "lvl": 1
+      }
+    ],
+    "nacenka": 500000,
+    "num": 3,
+    "price_mode": "static"
+  },
+  "spooky-штаны-починка-1.21": {
+    "base_price": 2200045,
+    "normal_sales": 3,
+    "normal_count": 3,
+    "price_step": 100000,
+    "analysis_minutes": 10,
+    "name": "netherite_leggings",
+    "type": "spooky-armor-1.21",
+    "effects": [
+      {
+        "name": "minecraft:unbreaking",
+        "lvl": 4
+      },
+      {
+        "name": "minecraft:protection",
+        "lvl": 5
+      },
+      {
+        "name": "minecraft:mending",
+        "lvl": 1
+      }
+    ],
+    "nacenka": 500000,
+    "num": 3,
+    "price_mode": "static"
+  },
+  "spooky-ботинки-починка-1.21": {
+    "base_price": 5500046,
+    "normal_sales": 3,
+    "normal_count": 3,
+    "price_step": 100000,
+    "analysis_minutes": 10,
+    "name": "netherite_boots",
+    "type": "spooky-armor-1.21",
+    "effects": [
+      {
+        "name": "minecraft:unbreaking",
+        "lvl": 4
+      },
+      {
+        "name": "minecraft:protection",
+        "lvl": 5
+      },
+      {
+        "name": "minecraft:mending",
+        "lvl": 1
+      }
+    ],
+    "nacenka": 500000,
+    "num": 3,
+    "price_mode": "static"
   }
 }

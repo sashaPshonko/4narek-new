@@ -17,8 +17,16 @@ const (
 	bookPegMultiMinLots   = 2
 )
 
+// staticModeName — цена sell зафиксирована в конфиге (base_price), книга и коридор её не двигают.
+// Идёт тем же путём, что book_peg (цель sell = константа), поэтому isBookPegConfig для него тоже true.
+const staticModeName = "static"
+
+func isStaticConfig(cfg ItemConfig) bool {
+	return strings.EqualFold(strings.TrimSpace(cfg.PriceMode), staticModeName)
+}
+
 func isBookPegConfig(cfg ItemConfig) bool {
-	return strings.EqualFold(strings.TrimSpace(cfg.PriceMode), bookPegModeName)
+	return strings.EqualFold(strings.TrimSpace(cfg.PriceMode), bookPegModeName) || isStaticConfig(cfg)
 }
 
 func bookPegQ(cfg ItemConfig) float64 {
@@ -60,6 +68,12 @@ func bookPegRawPercentile(item string, since time.Time, q float64) (px int, n in
 
 // bookPegTarget — цель sell: raw(q) − risk_cut. ok=false если мало продавцов / нет книги.
 func bookPegTarget(cfg ItemConfig, since time.Time) (target int, raw int, q float64, n int, ok bool) {
+	if isStaticConfig(cfg) {
+		if cfg.BasePrice <= 0 {
+			return 0, 0, 0, 0, false
+		}
+		return cfg.BasePrice, cfg.BasePrice, 0, bookPegDefaultMinSell, true
+	}
 	q = bookPegQ(cfg)
 	minN := bookPegMinSellers(cfg)
 	raw, n, ok = bookPegRawPercentile(cfg.ID, since, q)
