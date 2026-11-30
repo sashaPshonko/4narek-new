@@ -1345,10 +1345,10 @@
     "num": 50
   },
   "spooky-меч-крушитель-1.21": {
-    "base_price": 7000041,
-    "normal_sales": 3,
+    "base_price": 8100041,
+    "normal_sales": 2,
     "normal_count": 3,
-    "price_step": 100000,
+    "price_step": 200000,
     "analysis_minutes": 10,
     "name": "netherite_sword",
     "type": "spooky-sword-1.21",
@@ -1384,7 +1384,13 @@
     ],
     "nacenka": 500000,
     "num": 10,
-    "price_mode": "static"
+    "hot": true,
+    "hot_down_sales_max": 1,
+    "hot_down_stock_min": 2,
+    "hot_up_sales_max": 1,
+    "hot_up_stock_max": 1,
+    "hot_price_cap_q": 0.4,
+    "hot_tether_q": 0.6
   },
   "spooky-меч-острота7-починка-1.21": {
     "base_price": 2000042,
@@ -1413,8 +1419,8 @@
     "price_mode": "static"
   },
   "spooky-шлем-починка-1.21": {
-    "base_price": 5000043,
-    "normal_sales": 3,
+    "base_price": 2200043,
+    "normal_sales": 2,
     "normal_count": 3,
     "price_step": 100000,
     "analysis_minutes": 10,
@@ -1436,13 +1442,19 @@
     ],
     "nacenka": 500000,
     "num": 3,
-    "price_mode": "static"
+    "hot": true,
+    "hot_down_sales_max": 1,
+    "hot_down_stock_min": 3,
+    "hot_up_sales_max": 1,
+    "hot_up_stock_max": 1,
+    "hot_price_cap_q": 0.5,
+    "hot_tether_q": 0.75
   },
   "spooky-штаны-починка-1.21": {
-    "base_price": 2200045,
-    "normal_sales": 3,
-    "normal_count": 3,
-    "price_step": 100000,
+    "base_price": 1600045,
+    "normal_sales": 2,
+    "normal_count": 4,
+    "price_step": 50000,
     "analysis_minutes": 10,
     "name": "netherite_leggings",
     "type": "spooky-armor-1.21",
@@ -1460,13 +1472,19 @@
         "lvl": 1
       }
     ],
-    "nacenka": 500000,
+    "nacenka": 400000,
     "num": 3,
-    "price_mode": "static"
+    "hot": true,
+    "hot_down_sales_max": 1,
+    "hot_down_stock_min": 3,
+    "hot_up_sales_max": 1,
+    "hot_up_stock_max": 1,
+    "hot_price_cap_q": 0.4,
+    "hot_tether_q": 0.7
   },
   "spooky-ботинки-починка-1.21": {
-    "base_price": 5500046,
-    "normal_sales": 3,
+    "base_price": 4800046,
+    "normal_sales": 2,
     "normal_count": 3,
     "price_step": 100000,
     "analysis_minutes": 10,
@@ -1486,8 +1504,14 @@
         "lvl": 1
       }
     ],
-    "nacenka": 500000,
+    "nacenka": 700000,
     "num": 3,
-    "price_mode": "static"
+    "hot": true,
+    "hot_down_sales_max": 1,
+    "hot_down_stock_min": 3,
+    "hot_up_sales_max": 1,
+    "hot_up_stock_max": 1,
+    "hot_price_cap_q": 0.45,
+    "hot_tether_q": 0.8
   }
 }
