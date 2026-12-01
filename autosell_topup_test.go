@@ -23,3 +23,14 @@ func TestClampTopupKK(t *testing.T) {
 		t.Fatal("clamp")
 	}
 }
+
+func TestTopupTargetsFallbackToBotOnAnarchy(t *testing.T) {
+	views := []lowMoneyAnarchyView{
+		{Anarchy: 503, Treasurer: "", PayTo: []string{"live503"}, NeedKK: 45, CoinsKK: 10}, // казначей в хабе — платим живому на анархии
+		{Anarchy: 504, Treasurer: "t504", PayTo: []string{"other"}, NeedKK: 45, CoinsKK: 20},
+	}
+	got := topupTargetsFrom(views)
+	if len(got) != 2 || got[0].To != "live503" || got[1].To != "t504" {
+		t.Fatalf("цели: %+v", got)
+	}
+}

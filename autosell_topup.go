@@ -76,15 +76,20 @@ func saveTopupSettings(s topupSettings) {
 	}
 }
 
-// topupTargetsFrom — анархии, куда стоит платить: из блока «Мало денег», только с известным казначеем,
+// topupTargetsFrom — анархии, куда стоит платить: из блока «Мало денег», казначею, а если его нет на анархии — любому живому боту на ней,
 // самые бедные первыми. Чистая функция.
 func topupTargetsFrom(views []lowMoneyAnarchyView) []topupTarget {
 	out := []topupTarget{}
 	for _, v := range views {
-		if v.Treasurer == "" {
+		to := v.Treasurer
+		if to == "" && len(v.PayTo) > 0 {
+			// казначей сейчас не на анархии (перерыв/хаб) — платим тому, кто на ней: ждать казначея незачем
+			to = v.PayTo[0]
+		}
+		if to == "" {
 			continue
 		}
-		out = append(out, topupTarget{Anarchy: v.Anarchy, To: v.Treasurer, NeedKK: math.Round((v.NeedKK-v.CoinsKK)*10) / 10})
+		out = append(out, topupTarget{Anarchy: v.Anarchy, To: to, NeedKK: math.Round((v.NeedKK-v.CoinsKK)*10) / 10})
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].NeedKK > out[j].NeedKK })
 	return out
