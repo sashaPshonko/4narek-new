@@ -172,7 +172,7 @@
 <body>
   <div class="wrap">
     <h1>4narek <span>Баны</span></h1>
-    <p class="lede">Баны ников, сломанные боты и вызовы на проверку (чат AnyDesk).</p>
+    <p class="lede">Баны ников и сломанные боты.</p>
     <nav class="nav" aria-label="Разделы">
       <a href="/pricing/" data-nav="pricing">Цены</a>
       <a href="/sales/" data-nav="sales">Продажи</a>
@@ -191,7 +191,6 @@
       <div class="card"><div class="k">Сломанные</div><div class="v mono" id="kpiFaults" style="color:var(--warn)">—</div></div>
       <div class="card"><div class="k">Анархии с банами</div><div class="v mono" id="kpiAn">—</div></div>
       <div class="card"><div class="k">Владельцы кланов</div><div class="v mono" id="kpiOwners">—</div></div>
-      <div class="card"><div class="k">На проверке</div><div class="v mono" id="kpiChecks" style="color:#5b3cc4">—</div></div>
       <div class="card"><div class="k">Мало денег</div><div class="v mono" id="kpiMoney" style="color:var(--warn)">—</div></div>
     </div>
     <h2 class="section-title">Мало денег</h2>
@@ -202,11 +201,6 @@
     <h2 class="section-title">Сломанные боты</h2>
     <p class="lede" style="margin-top:-4px;margin-bottom:10px;font-size:14px">Неверный пароль — без рестартов, пока не починишь. Ошибка прокси — на панели, пока бот снова не зайдёт; оркестратор рестартит сам.</p>
     <div id="faults"></div>
-    <h2 class="section-title fold-title" id="checksTitle" data-fold="checks"><span class="chev">▸</span> Проверки</h2>
-    <div id="checks" class="collapsed">
-      <p class="lede fold-body">Кого вызвали на SS. Чат с AnyDesk — клик по строке.</p>
-      <div class="fold-body" id="checksList"></div>
-    </div>
     <h2 class="section-title">Баны ботов</h2>
     <div id="list"></div>
   </div>
@@ -431,12 +425,11 @@
         const t = new Date(data.updated_at);
         const owners = data.clan_owners || [];
         const ownersBanned = owners.filter((o) => o.banned || o.status === "banned").length;
-        $("statusText").textContent = `обновлено ${t.toLocaleTimeString("ru-RU")} · ${data.total_banned} бан(ов) · сломано ${data.auth_fault_count ?? 0} · проверок ${data.staff_check_count ?? 0} (${data.staff_check_live ?? 0} сейчас) · владельцев ${owners.length}`;
+        $("statusText").textContent = `обновлено ${t.toLocaleTimeString("ru-RU")} · ${data.total_banned} бан(ов) · сломано ${data.auth_fault_count ?? 0} · владельцев ${owners.length}`;
         $("kpiTotal").textContent = data.total_banned;
         $("kpiFaults").textContent = data.auth_fault_count ?? 0;
         $("kpiAn").textContent = (data.anarchies || []).filter((a) => a.count > 0).length;
         $("kpiOwners").textContent = owners.length ? `${ownersBanned}/${owners.length}` : "—";
-        $("kpiChecks").textContent = `${data.staff_check_live ?? 0}/${data.staff_check_count ?? 0}`;
 
         const money = data.low_money || [];
         $("kpiMoney").textContent = money.length;
@@ -520,34 +513,6 @@
           </section>`;
         }
 
-        const checksEl = $("checksList");
-        const checks = data.staff_checks || [];
-        if (!checks.length) {
-          checksEl.innerHTML = `<div class="anarchy"><div class="empty">Пока никого не вызывали на проверку.</div></div>`;
-        } else {
-          const rows = checks.map((c) => {
-            const nchat = (c.chat || []).length;
-            const st = c.status === "live" ? "сейчас" : "была";
-            return `
-            <tr class="check-open" data-check-id="${escapeHtml(c.id)}">
-              <td>
-                <div class="nick">${escapeHtml(c.username)}</div>
-                <div class="meta">an${escapeHtml(c.anarchy ?? "?")}${nchat ? " · " + nchat + " сообщ." : ""}</div>
-              </td>
-              <td><span class="pill ${escapeHtml(c.status || "done")}">${st}</span></td>
-              <td class="mono">${fmtWhen(c.at)}</td>
-              ${reasonCell(c.reason, c.username)}
-            </tr>`;
-          }).join("");
-          checksEl.innerHTML = `<section class="anarchy" style="border-color:rgba(91,60,196,.25)">
-            <header style="background:#efe8ff"><h2>AnyDesk</h2><span class="cnt" style="color:#5b3cc4">${checks.filter((c) => c.id !== "loose").length}</span></header>
-            <table>
-              <thead><tr><th>Бот</th><th>Статус</th><th>Когда</th><th>Вызов</th></tr></thead>
-              <tbody>${rows}</tbody>
-            </table>
-          </section>`;
-        }
-        applyChecksFold();
 
         const list = $("list");
         if (!data.total_banned) {
