@@ -514,6 +514,14 @@
         }
 
 
+        // время вызова на проверку: последний вызов по нику (из staff_checks)
+        const lastCheckAt = {};
+        (data.staff_checks || []).forEach((c) => {
+          if (!c.username || c.id === "loose" || !c.at) return;
+          const k = String(c.username).toLowerCase();
+          if (!lastCheckAt[k] || new Date(c.at) > new Date(lastCheckAt[k])) lastCheckAt[k] = c.at;
+        });
+
         const list = $("list");
         if (!data.total_banned) {
           list.innerHTML = `<div class="anarchy"><div class="empty">Сейчас никто из бай-ботов не помечен забаненным.</div></div>`;
@@ -521,16 +529,19 @@
           list.innerHTML = (data.anarchies || []).map((a) => {
             const title = a.anarchy ? `Анархия ${a.anarchy}` : "Без анархии";
             const rows = (a.banned || []).map((b) => {
+              const checkAt = lastCheckAt[String(b.username || "").toLowerCase()];
               const type = b.go_type || "—";
               const persisted = b.source === "persisted" ? `<div class="src-persisted">из памяти сервера</div>` : "";
-              const checkPill = isStaffCheckBan(b)
+              const checkPill = isStaffCheckBan(b) || checkAt
                 ? `<span class="pill staff_check ban-tag">проверка</span>`
                 : "";
+              const checkWhen = checkAt ? `<div class="meta">вызван на проверку: ${fmtWhen(checkAt)}</div>` : "";
               return `
               <tr>
                 <td>
                   <div class="nick">${escapeHtml(b.username)}${checkPill}</div>
                   <div class="meta">${escapeHtml(type)}${b.ip ? " · " + escapeHtml(b.ip) : ""}</div>
+                  ${checkWhen}
                   ${persisted}
                 </td>
                 <td class="mono">${fmtWhen(b.banned_at)}</td>
