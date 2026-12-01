@@ -635,8 +635,8 @@ func adjustPricePridumalnahuy(
 		dir = "DOWN"
 	}
 	log.Printf(
-		"[PRIDUMALNAHUY] %s: %s reason=%s | цена %d→%d | nacenka %d→%d | %s",
-		item, dir, dec.Reason, priceBefore, newPrice, nacenkaBefore, nacenka, action,
+		"[PRIDUMALNAHUY] %s: %s reason=%s | цена %d→%d | nacenka %d→%d | %s | cap=%d tether=%d sellers=%d",
+		item, dir, dec.Reason, priceBefore, newPrice, nacenkaBefore, nacenka, action, hotPriceCap, hotPriceTether, hotBandN,
 	)
 
 	queueMLDecisionLocked(

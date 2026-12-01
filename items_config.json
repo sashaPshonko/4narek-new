@@ -1389,8 +1389,8 @@
     "hot_down_stock_min": 2,
     "hot_up_sales_max": 1,
     "hot_up_stock_max": 1,
-    "hot_price_cap_q": 0.4,
-    "hot_tether_q": 0.6
+    "hot_price_cap_q": 0.25,
+    "hot_tether_q": 0.5
   },
   "spooky-меч-острота7-починка-1.21": {
     "base_price": 2000042,
@@ -1447,8 +1447,8 @@
     "hot_down_stock_min": 3,
     "hot_up_sales_max": 1,
     "hot_up_stock_max": 1,
-    "hot_price_cap_q": 0.5,
-    "hot_tether_q": 0.75
+    "hot_price_cap_q": 0.3,
+    "hot_tether_q": 0.55
   },
   "spooky-штаны-починка-1.21": {
     "base_price": 1600045,
@@ -1479,8 +1479,8 @@
     "hot_down_stock_min": 3,
     "hot_up_sales_max": 1,
     "hot_up_stock_max": 1,
-    "hot_price_cap_q": 0.4,
-    "hot_tether_q": 0.7
+    "hot_price_cap_q": 0.25,
+    "hot_tether_q": 0.5
   },
   "spooky-ботинки-починка-1.21": {
     "base_price": 4800046,
@@ -1511,7 +1511,7 @@
     "hot_down_stock_min": 3,
     "hot_up_sales_max": 1,
     "hot_up_stock_max": 1,
-    "hot_price_cap_q": 0.45,
-    "hot_tether_q": 0.8
+    "hot_price_cap_q": 0.3,
+    "hot_tether_q": 0.6
   }
 }
