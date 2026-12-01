@@ -264,6 +264,25 @@ func (r funauthRoster) nickOnAnarchy(anarchy int, nick string) bool {
 	return ok
 }
 
+// banFromOtherServer — бан пришёл не с того сервера, где ник работает сейчас. Текущий go-тип берём из присланных
+// оркестраторами рядов (clientOrchBots); «spooky-*» = SpookyTime, всё остальное = FunTime.
+func banFromOtherServer(b bannedBotView) bool {
+	an := anarchyInt(b.Anarchy)
+	u := strings.TrimSpace(b.Username)
+	cur := ""
+	for _, rows := range clientOrchBots {
+		for _, row := range rows {
+			if strings.EqualFold(strings.TrimSpace(row.Username), u) && anarchyInt(row.Anarchy) == an {
+				cur = row.GoType
+			}
+		}
+	}
+	if cur == "" {
+		return false
+	}
+	return strings.HasPrefix(cur, "spooky-") != strings.HasPrefix(b.GoType, "spooky-")
+}
+
 func isBannedVisibleInFleet(b bannedBotView, running map[int]struct{}, roster funauthRoster) bool {
 	an := anarchyInt(b.Anarchy)
 	if an <= 0 {
@@ -277,6 +296,10 @@ func isBannedVisibleInFleet(b bannedBotView, running map[int]struct{}, roster fu
 	// Иначе при пустом clientOrchestratorAnarchy было total=0 при banned=3.
 	if banLiveOnConnectedOrch(u) {
 		return true
+	}
+	// Старый бан с другого сервера (ник раньше сидел на FunTime, теперь на SpookyTime или наоборот) не показываем.
+	if banFromOtherServer(b) {
+		return false
 	}
 	if len(running) > 0 {
 		if _, ok := running[an]; !ok {
