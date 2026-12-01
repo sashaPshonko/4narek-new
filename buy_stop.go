@@ -35,7 +35,7 @@ func buyStopCeilNow(cfg ItemConfig, now time.Time) (ceil, nSellers int, ok bool)
 	if cfg.BuyStopQ <= 0 {
 		return 0, 0, false
 	}
-	ps, n := ahBookSellerMinPricesSince(cfg.ID, now.Add(-buyStopWindow))
+	ps, n := ahBookSellerMinPricesSince(cfg.ID, now.Add(-buyStopWindowFor(cfg)))
 	min := cfg.BuyStopMinSellers
 	if min <= 0 {
 		min = buyStopDefaultMinSellers
@@ -125,10 +125,18 @@ func evalStockBuyStopsLocked() bool {
 
 // --- рыночная «полоса» для ходовых ---------------------------------------------------------------------------
 
+// buyStopWindowFor — окно книги для потолка: buy_stop_window_hours у предмета или 3 ч по умолчанию.
+func buyStopWindowFor(cfg ItemConfig) time.Duration {
+	if cfg.BuyStopWindowH > 0 {
+		return time.Duration(cfg.BuyStopWindowH) * time.Hour
+	}
+	return buyStopWindow
+}
+
 // marketPercentilesNow — перцентили qs минимальных цен продавцов в книге за buyStopWindow. Не держать mutex (идёт в БД).
 // Продавцов меньше минимума (buy_stop_min_sellers, по умолчанию 10) — ok=false: рынку верить нельзя, защита не работает.
 func marketPercentilesNow(cfg ItemConfig, now time.Time, qs ...float64) (vals []int, nSellers int, ok bool) {
-	ps, n := ahBookSellerMinPricesSince(cfg.ID, now.Add(-buyStopWindow))
+	ps, n := ahBookSellerMinPricesSince(cfg.ID, now.Add(-buyStopWindowFor(cfg)))
 	min := cfg.BuyStopMinSellers
 	if min <= 0 {
 		min = buyStopDefaultMinSellers

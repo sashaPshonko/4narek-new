@@ -158,6 +158,8 @@ type ItemConfig struct {
 	// BuyStopMinSellers — минимум продавцов для достоверного потолка (0 → 5), иначе защита не работает.
 	BuyStopQ          float64
 	BuyStopMinSellers int
+	// BuyStopWindowH — окно книги для потолка/поводка в часах (0 → 3). На разреженных рынках (Spooky) нужно шире.
+	BuyStopWindowH int
 	// BuyStopHeld — закупка выключается, пока на АХ и в инвентарях флота лежит столько штук (0 = нет такого стопа).
 	BuyStopHeld int
 	// HotPriceCapQ — ходовые: повышение цены блокируется, когда наша цена ≥ этого перцентиля рынка (минимумы по

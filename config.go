@@ -46,6 +46,7 @@ type itemConfigJSON struct {
 	BookPegMinSellers int              `json:"book_peg_min_sellers,omitempty"`
 	BuyStopQ          float64          `json:"buy_stop_q,omitempty"`
 	BuyStopMinSellers int              `json:"buy_stop_min_sellers,omitempty"`
+	BuyStopWindowH    int              `json:"buy_stop_window_hours,omitempty"`
 	BuyStopHeld       int              `json:"buy_stop_held,omitempty"`
 	HotPriceCapQ      float64          `json:"hot_price_cap_q,omitempty"`
 	HotTetherQ        float64          `json:"hot_tether_q,omitempty"`
@@ -125,6 +126,7 @@ func loadItemsConfig() error {
 			BookPegMinSellers: entry.BookPegMinSellers,
 			BuyStopQ:          entry.BuyStopQ,
 			BuyStopMinSellers: entry.BuyStopMinSellers,
+			BuyStopWindowH:    entry.BuyStopWindowH,
 			BuyStopHeld:       entry.BuyStopHeld,
 			HotPriceCapQ:      entry.HotPriceCapQ,
 			HotTetherQ:        entry.HotTetherQ,
