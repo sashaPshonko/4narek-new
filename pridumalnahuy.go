@@ -45,8 +45,7 @@ type pridumalnahuyInput struct {
 	// (0 = нет). Считаются по книге (перцентили минимумов продавцов), см. buy_stop.go.
 	PriceCap    int
 	PriceTether int
-	// HourFrac — «доходность» текущего часа суток (МСК) относительно типичного пика (0 = нет данных). Ниже
-	// hotUpMinHourFrac ходовым не повышаем, см. hour_gate.go.
+	// HourFrac — «доходность» текущего часа суток (МСК) относительно типичного пика (0 = нет данных). Порог продаж по нему масштабируется (hour_gate.go).
 	HourFrac           float64
 	OnAHCategory       int
 	TotalStockCategory int
@@ -872,12 +871,7 @@ func pridumalnahuyDecideHot(in pridumalnahuyInput) pridumalnahuyDecision {
 	// (инвентарь не считается: он ещё не выставлен и слоты не занимает). Если свободных лотов меньше,
 	// чем нужно добрать до HotUpStockMax именно этого предмета, повышение бессмысленно.
 	if float64(in.Sales) < hotUpSalesLimit(in.HotUpSalesMax, in.HourFrac) && hotUpStockCount(in) < in.HotUpStockMax {
-		// слабый час суток (продаж в этот час обычно меньше половины пика): продаж мало из-за нехватки покупателей,
-		// а не из-за дефицита — поднимать цену не надо
-		if in.HourFrac > 0 && in.HourFrac < hotUpMinHourFrac {
-			out.Reason = "hot_low_hours"
-			return out
-		}
+		// (запрет роста в слабые часы убран 01.12: нулевое наличие уже говорит о дефиците, порог продаж и так масштабируется по часу)
 		capacity := in.SlotCapacity
 		if capacity <= 0 {
 			capacity = in.BotsCount * baseAHSlotsPerBot

@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-func TestHotNoUpInWeakHour(t *testing.T) {
+func TestHotUpAllowedInWeakHour(t *testing.T) {
 	base := pridumalnahuyInput{
 		Price: 1500000, Step: 50000, Sales: 1, OnAHItem: 4,
 		HotDownSalesMax: 2, HotDownStockMin: 12, HotUpSalesMax: 5, HotUpStockMax: 8,
@@ -13,8 +13,9 @@ func TestHotNoUpInWeakHour(t *testing.T) {
 	}
 	weak := base
 	weak.HourFrac = 0.3
-	if d := pridumalnahuyDecideHot(weak); d.NewPrice != base.Price || d.Reason != "hot_low_hours" {
-		t.Fatalf("в слабый час цена не должна расти: %+v", d)
+	// запрет роста в слабые часы убран 01.12: дефицит (наличие ниже порога) важнее часа суток
+	if d := pridumalnahuyDecideHot(weak); d.NewPrice <= base.Price || d.Reason != "hot_low_stock" {
+		t.Fatalf("в слабый час повышение при дефиците работает: %+v", d)
 	}
 	strong := base
 	strong.HourFrac = 0.9
