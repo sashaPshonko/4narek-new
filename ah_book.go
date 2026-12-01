@@ -120,6 +120,9 @@ func insertAhBookBatch(rows []ahBookWire) {
 		if isFleetSellerLocked(r.Seller) {
 			continue
 		}
+		if ahLotFromOtherServerLocked(r) {
+			continue
+		}
 		keep = append(keep, r)
 	}
 	mutex.RUnlock()
@@ -499,4 +502,24 @@ func startAhBookPruneLoop() {
 			time.Sleep(ahBookPruneEvery)
 		}
 	})
+}
+
+// ahLotFromOtherServerLocked — лот прислал бот другого сервера: FT-бот сматчил свои лоты с «spooky-*» типами (одинаковые
+// чары), и они попадали в книгу Spooky. Класс бота берём из рядов оркестратора (clientOrchBots), «spooky-*» = SpookyTime.
+// Неизвестный отправитель — пропускаем как раньше. mutex взят.
+func ahLotFromOtherServerLocked(r ahBookWire) bool {
+	u := strings.TrimSpace(r.SeenBy)
+	if u == "" {
+		return false
+	}
+	for _, rows := range clientOrchBots {
+		for _, row := range rows {
+			if !strings.EqualFold(strings.TrimSpace(row.Username), u) || row.GoType == "" {
+				continue
+			}
+			lotSpooky := strings.HasPrefix(r.ItemID, "spooky-") || strings.HasPrefix(r.GoType, "spooky-")
+			return strings.HasPrefix(row.GoType, "spooky-") != lotSpooky
+		}
+	}
+	return false
 }
