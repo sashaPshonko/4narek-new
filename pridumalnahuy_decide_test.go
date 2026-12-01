@@ -221,3 +221,17 @@ func TestDecideNightModeJumpsOnAnyGap(t *testing.T) {
 		t.Fatalf("ночью прыжок при любом разрыве, got %+v", d)
 	}
 }
+
+func TestHotUpCountsHeldForSpooky(t *testing.T) {
+	in := pridumalnahuyInput{
+		Price: 1_800_000, Step: 100_000, HotUpSalesMax: 1, HotUpStockMax: 1, HotDownSalesMax: 1, HotDownStockMin: 3,
+		BotsCount: 3, SlotCapacity: 15, OnAHItem: 0, InvItem: 2, TotalStockItem: 2, HourFrac: 1,
+	}
+	if d := pridumalnahuyDecideHot(in); d.NewPrice <= in.Price {
+		t.Fatalf("без UpByHeld нуль на АХ даёт повышение, got %+v", d)
+	}
+	in.UpByHeld = true
+	if d := pridumalnahuyDecideHot(in); d.NewPrice != in.Price {
+		t.Fatalf("с UpByHeld инвентарь учтён — повышения нет, got %+v", d)
+	}
+}

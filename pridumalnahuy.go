@@ -51,7 +51,9 @@ type pridumalnahuyInput struct {
 	OnAHCategory       int
 	TotalStockCategory int
 
-	OnAHItem       int
+	OnAHItem int
+	// UpByHeld — для условия повышения (ходовые) считать наличие целиком (АХ + инвентарь), а не только АХ.
+	UpByHeld       bool
 	InvItem        int
 	TotalStockItem int
 
@@ -436,6 +438,7 @@ func adjustPricePridumalnahuy(
 		TotalStockCategory: totalStockCategory,
 
 		OnAHItem:       onAH,
+		UpByHeld:       strings.HasPrefix(strings.ToLower(cfg.Type), "spooky-"),
 		InvItem:        invCount,
 		TotalStockItem: totalHeld,
 
@@ -781,6 +784,14 @@ func freezeNacenkaLocked(item string, state ItemAdjustState, cfg ItemConfig, nac
 	return state
 }
 
+// hotUpStockCount — сколько штук предмета считать «в наличии» для условия повышения.
+func hotUpStockCount(in pridumalnahuyInput) int {
+	if in.UpByHeld && in.TotalStockItem > in.OnAHItem {
+		return in.TotalStockItem
+	}
+	return in.OnAHItem
+}
+
 // pridumalnahuyDecideHot — прайсинг ходовых товаров (hot).
 // Книга и потолки игнорируются полностью: цена двигается только по продажам и запасу.
 //
@@ -860,7 +871,7 @@ func pridumalnahuyDecideHot(in pridumalnahuyInput) pridumalnahuyDecision {
 	// Ёмкость ботов: по 5 слотов на живого бота. Свободные лоты = ёмкость − то, что уже на АХ категории
 	// (инвентарь не считается: он ещё не выставлен и слоты не занимает). Если свободных лотов меньше,
 	// чем нужно добрать до HotUpStockMax именно этого предмета, повышение бессмысленно.
-	if float64(in.Sales) < hotUpSalesLimit(in.HotUpSalesMax, in.HourFrac) && in.OnAHItem < in.HotUpStockMax {
+	if float64(in.Sales) < hotUpSalesLimit(in.HotUpSalesMax, in.HourFrac) && hotUpStockCount(in) < in.HotUpStockMax {
 		// слабый час суток (продаж в этот час обычно меньше половины пика): продаж мало из-за нехватки покупателей,
 		// а не из-за дефицита — поднимать цену не надо
 		if in.HourFrac > 0 && in.HourFrac < hotUpMinHourFrac {
