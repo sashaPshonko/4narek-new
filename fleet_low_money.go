@@ -34,7 +34,7 @@ const (
 	lowMoneyPoorPerBot = 13_000_000.0 // как poor_below() в оркестраторе
 	lowMoneyKeepPerBot = 15_000_000.0 // как KEEP_SUM_BASE в боте
 	lowMoneyStockShare = 0.8
-	lowMoneyHold       = 20 * time.Minute
+	lowMoneyHold       = 0 * time.Minute // без выдержки: анархия считается бедной сразу (было 20 мин)
 	lowMoneyRoundTo    = 5_000_000.0
 )
 
