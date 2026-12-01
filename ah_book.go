@@ -251,6 +251,32 @@ func ahBookPercentileSorted(sorted []int, q float64) int {
 
 // ahBookSellerMinPricesSince — по одному мин. лоту на продавца в окне (по книге).
 // Убирает раздув от 50 одинаковых uuid одного флота / повторных сканов.
+// ahBookLotPricesSince — цены всех лотов предмета за окно (по возрастанию) и их число. Без группировки по продавцу.
+func ahBookLotPricesSince(itemID string, since time.Time) (ps []int, n int) {
+	if mlDB == nil || strings.TrimSpace(itemID) == "" || since.IsZero() {
+		return nil, 0
+	}
+	mlDBMu.Lock()
+	rows, err := mlDB.Query(
+		`SELECT price FROM ah_book_lots WHERE item_id = ? AND ts >= ? AND price > 0 ORDER BY price`,
+		itemID, since.UTC().Format(time.RFC3339),
+	)
+	if err != nil {
+		mlDBMu.Unlock()
+		log.Printf("[ah_book] lot prices: %v", err)
+		return nil, 0
+	}
+	for rows.Next() {
+		var price int
+		if err := rows.Scan(&price); err == nil && price > 0 {
+			ps = append(ps, price)
+		}
+	}
+	_ = rows.Close()
+	mlDBMu.Unlock()
+	return ps, len(ps)
+}
+
 func ahBookSellerMinPricesSince(itemID string, since time.Time) (ps []int, nSellers int) {
 	if mlDB == nil || strings.TrimSpace(itemID) == "" || since.IsZero() {
 		return nil, 0

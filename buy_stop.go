@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"strings"
 	"time"
 )
 
@@ -30,12 +31,21 @@ var buyStopActive = map[string]bool{}
 // buyStopStock — предметы, у которых закупка выключена из-за запаса (buy_stop_held). Под mutex.
 var buyStopStock = map[string]bool{}
 
+// marketBookPrices — цены для потолка/поводка. FunTime: минимум на продавца (продавцов много). Spooky: продавцов
+// мало, поэтому берём цены лотов как есть, а n = число лотов, не продавцов.
+func marketBookPrices(cfg ItemConfig, since time.Time) (ps []int, n int) {
+	if strings.HasPrefix(strings.ToLower(cfg.Type), "spooky-") {
+		return ahBookLotPricesSince(cfg.ID, since)
+	}
+	return ahBookSellerMinPricesSince(cfg.ID, since)
+}
+
 // buyStopCeilNow — потолок для стоп-закупа и число продавцов. Не держать mutex (идёт в БД).
 func buyStopCeilNow(cfg ItemConfig, now time.Time) (ceil, nSellers int, ok bool) {
 	if cfg.BuyStopQ <= 0 {
 		return 0, 0, false
 	}
-	ps, n := ahBookSellerMinPricesSince(cfg.ID, now.Add(-buyStopWindowFor(cfg)))
+	ps, n := marketBookPrices(cfg, now.Add(-buyStopWindow))
 	min := cfg.BuyStopMinSellers
 	if min <= 0 {
 		min = buyStopDefaultMinSellers
@@ -125,18 +135,10 @@ func evalStockBuyStopsLocked() bool {
 
 // --- рыночная «полоса» для ходовых ---------------------------------------------------------------------------
 
-// buyStopWindowFor — окно книги для потолка: buy_stop_window_hours у предмета или 3 ч по умолчанию.
-func buyStopWindowFor(cfg ItemConfig) time.Duration {
-	if cfg.BuyStopWindowH > 0 {
-		return time.Duration(cfg.BuyStopWindowH) * time.Hour
-	}
-	return buyStopWindow
-}
-
 // marketPercentilesNow — перцентили qs минимальных цен продавцов в книге за buyStopWindow. Не держать mutex (идёт в БД).
 // Продавцов меньше минимума (buy_stop_min_sellers, по умолчанию 10) — ok=false: рынку верить нельзя, защита не работает.
 func marketPercentilesNow(cfg ItemConfig, now time.Time, qs ...float64) (vals []int, nSellers int, ok bool) {
-	ps, n := ahBookSellerMinPricesSince(cfg.ID, now.Add(-buyStopWindowFor(cfg)))
+	ps, n := marketBookPrices(cfg, now.Add(-buyStopWindow))
 	min := cfg.BuyStopMinSellers
 	if min <= 0 {
 		min = buyStopDefaultMinSellers
