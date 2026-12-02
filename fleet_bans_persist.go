@@ -26,6 +26,40 @@ var (
 	persistedBannedIPs     = make(map[string]bannedIPView)
 )
 
+// Глобалка чата «[♨] Someone забанен» — не бан нашего бота (как main.rs: только «вы забанены»).
+func isFalseGlobalBanBroadcast(reason string) bool {
+	if reason == "" {
+		return false
+	}
+	low := strings.ToLower(reason)
+	if !strings.Contains(low, "забанен") && !strings.Contains(low, "banned") {
+		return false
+	}
+	if strings.Contains(low, "вы забанены") || strings.Contains(low, "вы были кикнуты") {
+		return false
+	}
+	if strings.Contains(reason, "ВЫ ЗАБАНЕНЫ") {
+		return false
+	}
+	return strings.Contains(reason, "[♨]") || strings.Contains(reason, "♨")
+}
+
+func pruneFalseGlobalBansFromPersist() {
+	fleetPersistMu.Lock()
+	changed := false
+	for key, b := range persistedBannedBots {
+		if isFalseGlobalBanBroadcast(b.Reason) {
+			delete(persistedBannedBots, key)
+			changed = true
+			log.Printf("[fleet] снят ложный бан (глобалка чата): %s", key)
+		}
+	}
+	fleetPersistMu.Unlock()
+	if changed {
+		saveFleetBanPersist()
+	}
+}
+
 func loadFleetBanPersist() {
 	ensureFleetPersistLoop()
 	raw, err := os.ReadFile(fleetBansPersistPath)
@@ -53,7 +87,22 @@ func loadFleetBanPersist() {
 	} else if persistedBannedIPs == nil {
 		persistedBannedIPs = make(map[string]bannedIPView)
 	}
+	pruneFalseGlobalBansFromPersistLocked()
 	log.Printf("[fleet] bans loaded: %d bot(s), %d owner ban(s), %d ip(s)", len(persistedBannedBots), len(persistedClanOwnerBans), len(persistedBannedIPs))
+}
+
+func pruneFalseGlobalBansFromPersistLocked() {
+	changed := false
+	for key, b := range persistedBannedBots {
+		if isFalseGlobalBanBroadcast(b.Reason) {
+			delete(persistedBannedBots, key)
+			changed = true
+		}
+	}
+	if changed {
+		// defer save until unlock in loadFleetBanPersist
+		go saveFleetBanPersist()
+	}
 }
 
 func saveFleetBanPersist() {
@@ -254,6 +303,9 @@ func ingestBannedBotsFromPresence(raw []bannedBotView) {
 	for _, b := range raw {
 		u := strings.TrimSpace(b.Username)
 		if u == "" {
+			continue
+		}
+		if isFalseGlobalBanBroadcast(b.Reason) {
 			continue
 		}
 		if !nickInCurrentRoster(roster, u, b.Anarchy) {

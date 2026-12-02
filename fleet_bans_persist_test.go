@@ -92,6 +92,31 @@ func TestFleetBanPersistAndMerge(t *testing.T) {
 	}
 }
 
+func TestFalseGlobalBanBroadcastPruned(t *testing.T) {
+	oldPersist := persistedBannedBots
+	t.Cleanup(func() { persistedBannedBots = oldPersist })
+	persistedBannedBots = map[string]bannedBotView{
+		"ketquoril": {
+			Username:  "ketquoril",
+			Anarchy:   502,
+			Reason:    "[♨] Rexvoxronkai забанен [Подробнее]",
+			BannedAt:  "1796194462",
+		},
+		"realban": {
+			Username: "realban",
+			Anarchy:  502,
+			Reason:   "Вы были кикнуты при подключении: ВЫ ЗАБАНЕНЫ!",
+		},
+	}
+	pruneFalseGlobalBansFromPersist()
+	if _, ok := persistedBannedBots["ketquoril"]; ok {
+		t.Fatal("ketquoril should be pruned")
+	}
+	if _, ok := persistedBannedBots["realban"]; !ok {
+		t.Fatal("real ban should stay")
+	}
+}
+
 func TestPrunePersistedBansNotInRoster(t *testing.T) {
 	oldPersist := persistedBannedBots
 	oldOwners := persistedClanOwnerBans

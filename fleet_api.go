@@ -375,6 +375,7 @@ func buildFleetOverview() fleetOverview {
 	now := time.Now()
 	roster := banConfigRoster()
 	prunePersistedBansNotInRoster(roster)
+	pruneFalseGlobalBansFromPersist()
 	prunePersistedOwnerBansNotInConfig(currentClanOwnerRoster())
 
 	mutex.RLock()
